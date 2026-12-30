@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DayMate AI | مساعدك الشخصي</title>
+<style>
+@import url('https://googleapis.com');
+:root { --bg: #f5f7f2; --card: #ffffff; --primary: #789b83; --primary-dark: #587b64; --text: #303b35; --muted: #89958c; --border: #e9eee8; --soft: #edf3ed; --danger: #d87575; --shadow: 0 5px 20px rgba(0,0,0,0.035); }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Cairo', sans-serif; background: var(--bg); color: var(--text); transition: background 0.3s, color 0.3s; }
+button, input, select { font-family: inherit; }
+button { cursor: pointer; }
+.navbar { min-height: 75px; padding: 12px 8%; background: var(--card); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.logo { display: flex; align-items: center; gap: 9px; }
+.logo > span { color: var(--primary); font-size: 30px; }
+.logo h2 { font-size: 21px; }
+.logo h2 span { color: var(--primary); }
+.nav-actions { display: flex; gap: 10px; }
+.nav-actions button { border: none; background: var(--soft); color: var(--text); padding: 10px 13px; border-radius: 11px; font-size: 18px; }
+.cloud-area { width: 100%; overflow: hidden; padding: 24px 10px; display: flex; justify-content: center; }
+.prayer-cloud { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; width: fit-content; max-width: 95%; padding: 15px 28px; background: var(--card); color: var(--primary-dark); border: 1px solid var(--border); border-radius: 50px; box-shadow: var(--shadow); animation: cloudFloat 3s ease-in-out infinite; }
+.prayer-cloud::before, .prayer-cloud::after { content: ""; position: absolute; background: var(--card); border: 1px solid var(--border); border-radius: 50%; z-index: -1; }
+.prayer-cloud::before { width: 42px; height: 42px; top: -15px; right: 35px; }
+.prayer-cloud::after { width: 32px; height: 32px; top: -10px; left: 40px; }
+.prayer-cloud p { font-size: 14px; font-weight: 700; text-align: center; }
+.cloud-icon { font-size: 23px; }
+@keyframes cloudFloat { 0%, 100% { transform: translateY(0) rotate(0deg); } 25% { transform: translateY(-8px) rotate(-1deg); } 50% { transform: translateY(-13px) rotate(1deg); } 75% { transform: translateY(-6px) rotate(-1deg); } }
+.container { max-width: 1100px; width: 90%; margin: 15px auto 35px; }
+.welcome { background: #e7efe6; padding: 32px; border-radius: 20px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+.greeting { color: #789b83; font-size: 13px; }
+.welcome h1 { font-size: 30px; margin: 5px 0; }
+.welcome p { color: #718477; }
+.welcome-icon { font-size: 55px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px; }
+.stat-card { background: var(--card); padding: 20px; border-radius: 15px; border: 1px solid var(--border); box-shadow: var(--shadow); }
+.stat-card span { font-size: 24px; }
+.stat-card p { color: var(--muted); font-size: 13px; margin: 7px 0; }
+.stat-card h2 { color: var(--primary-dark); font-size: 27px; }
+.progress-card { background: var(--card); border: 1px solid var(--border); padding: 23px; border-radius: 16px; margin-bottom: 22px; box-shadow: var(--shadow); }
+.progress-heading { display: flex; justify-content: space-between; margin-bottom: 13px; }
+#progressText { color: var(--primary-dark); }
+.progress-track { height: 10px; background: var(--soft); border-radius: 20px; overflow: hidden; }
+#progressBar { height: 100%; width: 0%; background: var(--primary); transition: width 0.4s; }
+.progress-card > p { color: var(--muted); font-size: 12px; margin-top: 10px; }
+.dashboard { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; }
+.panel { background: var(--card); border: 1px solid var(--border); padding: 25px; border-radius: 17px; box-shadow: var(--shadow); }
+.panel-heading { display: flex; justify-content: space-between; margin-bottom: 20px; }
+.panel-heading p { color: var(--muted); font-size: 12px; }
+.panel-heading > span { font-size: 25px; }
+#taskForm { display: grid; gap: 11px; margin-bottom: 20px; }
+#taskForm input, #taskForm select { width: 100%; padding: 12px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 9px; outline: none; }
+#taskForm input:focus, #taskForm select:focus { border-color: var(--primary); }
+.primary-btn { background: var(--primary); color: white; padding: 12px; border: none; border-radius: 9px; font-weight: bold; transition: 0.2s; }
+.primary-btn:hover { background: var(--primary-dark); }
+.task-filters { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
+.filter-btn { border: 1px solid var(--border); background: var(--bg); color: var(--muted); padding: 8px 14px; border-radius: 9px; font-size: 12px; }
+.filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+.task-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 13px; background: var(--bg); border-radius: 11px; margin-bottom: 10px; border-right: 4px solid transparent; }
+.task-item.overdue { border-right-color: var(--danger); }
+.task-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.task-info input { accent-color: var(--primary); }
+.task-details { min-width: 0; }
+.task-details strong { display: block; font-size: 13px; overflow-wrap: anywhere; }
+.task-details small { color: var(--muted); font-size: 11px; }
+.task-item.done strong { text-decoration: line-through; opacity: 0.5; }
+.task-actions { display: flex; gap: 5px; }
+.task-actions button { border: none; padding: 7px; border-radius: 7px; background: var(--soft); }
+#emptyMessage { text-align: center; padding: 25px; color: var(--muted); line-height: 2; font-size: 13px; }
+.ai-panel { text-align: center; }
+.ai-icon { width: 65px; height: 65px; display: grid; place-items: center; background: var(--soft); color: var(--primary); border-radius: 20px; font-size: 35px; margin: 0 auto 12px; }
+.ai-panel > p { color: var(--muted); font-size: 13px; margin: 10px 0 20px; }
+.ai-options { display: grid; gap: 9px; }
+.ai-action { background: var(--soft); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 11px; text-align: right; }
+.ai-action:hover { border-color: var(--primary); }
+.chat-box { margin-top: 20px; border-top: 1px solid var(--border); padding-top: 15px; }
+#chatMessages { min-height: 100px; max-height: 180px; overflow-y: auto; text-align: right; }
+.ai-message, .user-message { padding: 11px; border-radius: 11px; margin-bottom: 10px; font-size: 12px; line-height: 1.8; }
+.ai-message { background: var(--soft); }
+.user-message { background: #e7efe6; color: #303b35; }
+#chatForm { display: flex; gap: 8px; }
+#chatInput { flex: 1; min-width: 0; padding: 11px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 9px; outline: none; }
+#chatForm button { background: var(--primary); color: white; border: none; border-radius: 9px; padding: 0 15px; }
+footer { text-align: center; padding: 25px; color: var(--muted); font-size: 12px; line-height: 2; }
+body.dark { --bg: #171e1c; --card: #222c28; --primary: #91b49a; --primary-dark: #a7c9ae; --text: #e8eee9; --muted: #9aa99e; --border: #344039; --soft: #303c35; --danger: #e18b8b; }
+body.dark .welcome { background: #2c3c32; }
+body.dark .welcome p { color: #b2c4b5; }
+body.dark .user-message { background: #35483a; color: white; }
+@media (max-width: 750px) { .navbar { padding: 12px 5%; } .container { width: 92%; } .dashboard { grid-template-columns: 1fr; } .stats { gap: 8px; } .stat-card { padding: 12px 8px; } .stat-card p { font-size: 10px; } .stat-card h2 { font-size: 22px; } .welcome { padding: 22px; } .welcome h1 { font-size: 25px; } .welcome-icon { font-size: 38px; } .panel { padding: 17px; } .prayer-cloud { padding: 13px 17px; } .prayer-cloud p { font-size: 12px; } }
+</style>
+</head>
+<body>
+<header class="navbar">
+<div class="logo"><span>✦</span><h2>DayMate <span>AI</span></h2></div>
+<div class="nav-actions"><button id="testSound" title="تفعيل واختبار الصوت">🔔</button><button id="themeToggle">🌙</button><button class="profile">👤</button></div>
+
+
+</header>
+<div class="cloud-area"><div class="prayer-cloud"><span class="cloud-icon">☁️</span><p>اللهم صلِّ وسلم وبارك على نبينا محمد ﷺ</p></div></div>
+<main class="container">
+<section class="welcome">
+<div><span class="greeting">مساحتك الشخصية لتنظيم حياتك</span><h1>أهلاً بيك 👋</h1><p>يوم جديد، فرصة جديدة لإنجاز أهدافك.</p></div>
+<div class="welcome-icon">🌿</div>
+</section>
+<section class="stats">
+<div class="stat-card"><span>📋</span><p>مهام اليوم</p><h2 id="totalTasks">0</h2></div>
+<div class="stat-card"><span>✅</span><p>تم إنجازها</p><h2 id="completedTasks">0</h2></div>
+<div class="stat-card"><span>⏳</span><p>متبقية</p><h2 id="remainingTasks">0</h2></div>
+</section>
+<section class="progress-card">
+<div class="progress-heading"><h3>إنجازك اليومي</h3><strong id="progressText">0%</strong></div>
+<div class="progress-track"><div id="progressBar"></div></div>
+<p>كل خطوة صغيرة بتقربك من هدفك 💚</p>
+<section class="progress-card" style="text-align:center;">
+  <h3 style="margin-bottom:6px;">⏱️ عداد وقت المذاكرة</h3>
+  <p id="timerStatus" style="color:var(--muted);font-size:13px;">اضغط ابدأ لحساب وقت مذاكرتك</p>
+
+  <div id="timerDisplay" style="font-size:50px;font-weight:800;color:var(--primary-dark);margin:14px 0;direction:ltr;">00:00:00</div>
+
+  <div style="display:flex;gap:10px;justify-content:center;">
+    <button type="button" id="startTimerBtn" class="primary-btn" style="padding:12px 32px;font-size:15px;" onclick="toggleTimer()">▶ ابدأ</button>
+    <button type="button" class="filter-btn" style="padding:12px 20px;font-size:14px;" onclick="resetTimer()">تصفير</button>
+  </div>
+</section>
+<section class="dashboard">
+<div class="panel tasks-panel">
+<div class="panel-heading"><div><h3>مهامك اليومية</h3><p>خطط ليومك وحقق أهدافك</p></div><span>📝</span></div>
+<form id="taskForm">
+<input type="text" id="taskInput" placeholder="إيه المهمة اللي عايز تنجزها؟" required>
+<input type="datetime-local" id="taskDate" required>
+<select id="taskPriority"><option value="low">أولوية منخفضة</option><option value="medium" selected>أولوية متوسطة</option><option value="high">أولوية عالية</option></select>
+<button type="submit" class="primary-btn">+ إضافة مهمة</button>
+</form>
+<div class="task-filters">
+<button class="filter-btn active" data-filter="all">الكل</button>
+<button class="filter-btn" data-filter="pending">المتبقية</button>
+<button class="filter-btn" data-filter="completed">المكتملة</button>
+<button class="filter-btn" data-filter="overdue">المتأخرة</button>
+</div>
+<div id="taskList"></div>
+<div id="emptyMessage">🌱 لسه مفيش مهام.<br>ابدأ وخطط ليومك!</div>
+</div>
+<div class="panel ai-panel">
+<div class="ai-icon">✦</div>
+<h3>مساعدك الذكي</h3>
+<p>أنا هنا أساعدك تنظم وقتك وتحقق أهدافك.</p>
+<div class="ai-options">
+<button class="ai-action" data-prompt="ساعدني في تنظيم يومي">📅 نظم يومي</button>
+<button class="ai-action" data-prompt="رتب مهامي حسب الأولوية">🎯 رتب أولوياتي</button>
+<button class="ai-action" data-prompt="ساعدني أقسم المهام الكبيرة">💡 قسم مهامي</button>
+</div>
+<div class="chat-box">
+<div id="chatMessages"><div class="ai-message">أهلاً بيك! 😊 أنا مساعدك الشخصي. إيه اللي نقدر ننجزه النهارده؟</div></div>
+<form id="chatForm"><input type="text" id="chatInput" placeholder="اكتب رسالتك هنا..."><button type="submit">➤</button></form>
+</div>
+</div>
+</section>
+</main>
+<footer><p>DayMate AI © 2026</p><p>نظّم يومك، وخلّي الباقي علينا ❤️</p></footer>
+<script>
+const taskForm = document.getElementById("taskForm");
+const taskInput = document.getElementById("taskInput");
+const taskDate = document.getElementById("taskDate");
+const taskPriority = document.getElementById("taskPriority");
+const taskList = document.getElementById("taskList");
+const emptyMessage = document.getElementById("emptyMessage");
+let tasks = JSON.parse(localStorage.getItem("daymateTasks")) || [];
+let currentFilter = "all";
+
+function saveTasks() { localStorage.setItem("daymateTasks", JSON.stringify(tasks)); }
+function priorityName(p) { return "أولوية " + ({ low: "منخفضة", medium: "متوسطة", high: "عالية" }[p]); }
+
+taskForm.onsubmit = function(e) {
+  e.preventDefault();
+  const name = taskInput.value.trim();
+  const date = taskDate.value;
+  if (!name || !date) return false;
+  if (new Date(date) <= new Date()) { alert("اختار موعدًا في المستقبل."); return false; }
+  tasks.push({ id: Date.now(), name, date, priority: taskPriority.value, completed: false, notified: false });
+  saveTasks(); renderTasks(); taskForm.reset();
+  return false;
+};
+
+function renderTasks() {
+  taskList.innerHTML = "";
+  let filtered = tasks.filter(t => {
+    const overdue = !t.completed && new Date(t.date).getTime() < Date.now();
+    if (currentFilter === "completed") return t.completed;
+    if (currentFilter === "pending") return !t.completed && !overdue;
+    if (currentFilter === "overdue") return overdue;
+    return true;
+  });
+  emptyMessage.style.display = filtered.length === 0 ? "block" : "none";
+  filtered.sort((a, b) => ({ high: 1, medium: 2, low: 3 }[a.priority] - { high: 1, medium: 2, low: 3 }[b.priority]) || (new Date(a.date) - new Date(b.date)));
+  filtered.forEach(task => {
+    const item = document.createElement("div"); item.className = "task-item";
+    const overdue = !task.completed && new Date(task.date).getTime() < Date.now();
+    if (task.completed) item.classList.add("done");
+    if (overdue) item.classList.add("overdue");
+    const info = document.createElement("div"); info.className = "task-info";
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = task.completed;
+    cb.onchange = () => { task.completed = cb.checked; saveTasks(); renderTasks(); };
+    const details = document.createElement("div"); details.className = "task-details";
+    const title = document.createElement("strong"); title.textContent = task.name;
+    const d = document.createElement("small");
+    d.textContent = new Date(task.date).toLocaleString("ar-EG") + " • " + priorityName(task.priority) + (overdue ? " • متأخرة" : "");
+    details.append(title, d); info.append(cb, details);
+    const actions = document.createElement("div"); actions.className = "task-actions";
+    const editBtn = document.createElement("button"); editBtn.textContent = "✏️";
+    editBtn.onclick = () => { const n = prompt("اكتب اسم المهمة الجديد:", task.name); if (n && n.trim()) { task.name = n.trim(); saveTasks(); renderTasks(); } };
+    const delBtn = document.createElement("button"); delBtn.textContent = "🗑️";
+    delBtn.onclick = () => { if (confirm("هل تريد حذف المهمة؟")) { tasks = tasks.filter(x => x.id !== task.id); saveTasks(); renderTasks(); } };
+    actions.append(editBtn, delBtn); item.append(info, actions); taskList.appendChild(item);
+  });
+  updateStats();
+}
+
+function updateStats() {
+  const today = new Date().toDateString();
+  const todayTasks = tasks.filter(t => new Date(t.date).toDateString() === today);
+  const completed = todayTasks.filter(t => t.completed).length;
+  const total = todayTasks.length;
+  const pct = total ? Math.round(completed / total * 100) : 0;
+  document.getElementById("totalTasks").textContent = total;
+  document.getElementById("completedTasks").textContent = completed;
+  document.getElementById("remainingTasks").textContent = total - completed;
+  document.getElementById("progressText").textContent = pct + "%";
+  document.getElementById("progressBar").style.width = pct + "%";
+}
+
+document.querySelectorAll(".filter-btn").forEach(btn => {
+  btn.onclick = () => { document.querySelector(".filter-btn.active")?.classList.remove("active"); btn.classList.add("active"); currentFilter = btn.dataset.filter; renderTasks(); };
+});
+
+const themeToggle = document.getElementById("themeToggle");
+function setTheme(theme) { document.body.classList.toggle("dark", theme === "dark"); themeToggle.textContent = theme === "dark" ? "☀️" : "🌙"; localStorage.setItem("daymateTheme", theme); }
+themeToggle.onclick = () => setTheme(document.body.classList.contains("dark") ? "light" : "dark");
+setTheme(localStorage.getItem("daymateTheme") || "light");
+
+const chatInput = document.getElementById("chatInput");
+const chatMessages = document.getElementById("chatMessages");
+function addMessage(text, type) { const m = document.createElement("div"); m.className = type === "user" ? "user-message" : "ai-message"; m.textContent = text; chatMessages.appendChild(m); chatMessages.scrollTop = chatMessages.scrollHeight; }
+const API_KEY = "AQ.Ab8RN6KnXgETbris_u8LRKgVqTrwA1fmb4W0L7paxsEmBohpBg";
+
+async function askGemini(msg) {
+  const url = "https://googleapis.com" + API_KEY;
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{
+          parts: [{
+            text: "أنت مساعد شخصي ذكي لتنظيم الوقت والمذاكرة باللهجة المصرية الودودة. مهام المستخدم الحالية هي: " + JSON.stringify(tasks) + ". سؤال المستخدم: " + msg
+          }]
+        }]
+      })
+    });
+    const data = await res.json();
+    if (data.error) return "خطأ من جوجل: " + data.error.message;
+    return data.candidates?.[0]?.content?.parts?.[0]?.text || "معلش حصلت مشكلة، جرب تاني.";
+  } catch (e) {
+    return "تأكد من اتصالك بالإنترنت.";
+  }
+}
+
+document.getElementById("chatForm").onsubmit = async function(e) {
+  e.preventDefault();
+  const msg = chatInput.value.trim();
+  if (!msg) return false;
+  addMessage(msg, "user");
+  chatInput.value = "";
+  addMessage("جاري التفكير... ⏳", "ai");
+  const loadingMsg = chatMessages.lastElementChild;
+  const reply = await askGemini(msg);
+  loadingMsg.textContent = reply;
+  return false;
+};
+
+document.querySelectorAll(".ai-action").forEach(btn => { btn.onclick = () => { chatInput.value = btn.dataset.prompt; chatInput.focus(); }; });
+
+let audioCtx = null;
+function playAlarm() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    [0, 0.25, 0.5].forEach(delay => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(880, audioCtx.currentTime + delay);
+      gain.gain.setValueAtTime(0.5, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + delay + 0.2);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + 0.2);
+    });
+  } catch (e) {}
+}
+
+function showBanner(text) {
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#587b64;color:#fff;padding:16px 26px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,0.25);z-index:9999;font-weight:bold;font-size:15px;display:flex;align-items:center;gap:12px;";
+  box.innerHTML = `<span>⏰ حان وقت المهمة: ${text}</span><button onclick="this.parentElement.remove()" style="background:#fff;color:#303b35;border:none;padding:4px 10px;border-radius:8px;font-weight:bold;">تم</button>`;
+  document.body.appendChild(box);
+}
+
+const bellBtn = document.getElementById("testSound");
+if (bellBtn) {
+  bellBtn.onclick = () => { playAlarm(); showBanner("تجربة الصوت شغالة تمام! ✅"); };
+}
+setInterval(() => {
+  const now = Date.now();
+  tasks.forEach(task => {
+    const taskTime = new Date(task.date).getTime();
+    if (!task.completed && !task.notified && taskTime <= now) {
+      task.notified = true;
+      saveTasks();
+      playAlarm();
+      showBanner(task.name);
+      renderTasks();
+    }
+  });
+}, 2000);
+
+let elapsedSeconds = 0;
+let timerInterval = null;
+
+function updateTimerUI() {
+  const h = String(Math.floor(elapsedSeconds / 3600)).padStart(2, "0");
+  const m = String(Math.floor((elapsedSeconds % 3600) / 60)).padStart(2, "0");
+  const s = String(elapsedSeconds % 60).padStart(2, "0");
+  document.getElementById("timerDisplay").textContent = `${h}:${m}:${s}`;
+}
+
+function toggleTimer() {
+  const btn = document.getElementById("startTimerBtn");
+  const status = document.getElementById("timerStatus");
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    btn.textContent = "▶ استكمال";
+    status.textContent = "متوقف مؤقتًا ⏸️";
+  } else {
+    btn.textContent = "⏸ إيقاف مؤقت";
+    status.textContent = "جاري حساب وقت المذاكرة 🔥";
+    timerInterval = setInterval(() => {
+      elapsedSeconds++;
+      updateTimerUI();
+    }, 1000);
+  }
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  elapsedSeconds = 0;
+  document.getElementById("startTimerBtn").textContent = "▶ ابدأ";
+  document.getElementById("timerStatus").textContent = "اضغط ابدأ لحساب وقت مذاكرتك";
+  updateTimerUI();
+}
+
+renderTasks();
+</script>
+</body>
+</html>
